@@ -6,7 +6,7 @@ import {
   type Project,
   type SiteData,
 } from '../data';
-import { linkList, paragraphs, projectImage, statusBadge } from '../ui';
+import { linkList, paragraphs, projectImage, skipLink, statusBadge } from '../ui';
 import { attachHomeFilters } from '../extras/filters';
 
 function scrollToEl(el: HTMLElement | null): void {
@@ -253,7 +253,7 @@ export function renderHome(data: SiteData): HTMLElement {
   const header = h(
     'header',
     { class: 'site-header' },
-    h('a', { class: 'skip-link', href: '#main' }, 'Skip to content'),
+    skipLink(),
     h(
       'div',
       { class: 'site-header__inner' },
@@ -365,7 +365,7 @@ export function renderHome(data: SiteData): HTMLElement {
 
   const main = h(
     'main',
-    { id: 'main', class: 'main-content' },
+    { id: 'main', class: 'main-content', tabindex: '-1' },
     hero,
     projectsSection,
     aboutSection,

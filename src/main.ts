@@ -11,7 +11,7 @@ type Route =
   | { kind: 'not-found' };
 
 function parseRoute(hash: string): Route {
-  if (!hash || hash === '#' || hash === '#/') {
+  if (!hash || !hash.startsWith('#/') || hash === '#/') {
     return { kind: 'home' };
   }
   if (hash.startsWith('#/projects/')) {
@@ -42,7 +42,7 @@ function renderError(app: HTMLElement): void {
   setMetaDescription('Site content could not be loaded.');
   const panel = h(
     'main',
-    { id: 'main', class: 'main-content error-view' },
+    { id: 'main', class: 'main-content error-view', tabindex: '-1' },
     h('h1', { class: 'error-title', tabindex: '-1' }, 'Unable to load site data'),
     h(
       'p',

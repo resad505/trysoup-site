@@ -272,3 +272,21 @@ export function projectImage(
 
   return figure;
 }
+
+export function skipLink(): HTMLElement {
+  return h(
+    'a',
+    {
+      class: 'skip-link',
+      href: '#main',
+      onClick: (e: Event) => {
+        e.preventDefault();
+        const main = document.getElementById('main');
+        if (main instanceof HTMLElement) {
+          main.focus();
+        }
+      },
+    },
+    'Skip to content',
+  );
+}

@@ -10,6 +10,7 @@ import {
   linkList,
   paragraphs,
   projectImage,
+  skipLink,
   statusBadge,
 } from '../ui';
 
@@ -22,7 +23,7 @@ export function renderProject(
   const header = h(
     'header',
     { class: 'site-header' },
-    h('a', { class: 'skip-link', href: '#main' }, 'Skip to content'),
+    skipLink(),
     h(
       'div',
       { class: 'site-header__inner' },
@@ -55,7 +56,7 @@ export function renderProject(
   if (!project) {
     const main = h(
       'main',
-      { id: 'main', class: 'main-content project-not-found' },
+      { id: 'main', class: 'main-content project-not-found', tabindex: '-1' },
       h('a', { class: 'back-link', href: '#/' }, '← All projects'),
       h('h1', { class: 'project-title', tabindex: '-1' }, 'Project not found'),
       h(
@@ -164,7 +165,7 @@ export function renderProject(
             : h(
                 'span',
                 { class: 'data-field', dir: 'auto' },
-                `Part of: ${parent.id}`,
+                parent.id,
               ),
         ),
       ),
@@ -205,7 +206,7 @@ export function renderProject(
 
   const main = h(
     'main',
-    { id: 'main', class: 'main-content project-detail' },
+    { id: 'main', class: 'main-content project-detail', tabindex: '-1' },
     h('a', { class: 'back-link', href: '#/' }, '← All projects'),
     h(
       'h1',

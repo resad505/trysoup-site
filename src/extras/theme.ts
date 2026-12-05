@@ -75,9 +75,17 @@ export function mountThemeToggle(container: HTMLElement | null): void {
   const syncButton = (theme: ThemeMode) => {
     const isDark = theme === 'dark';
     btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+    btn.setAttribute(
+      'aria-label',
+      isDark ? 'Switch to light mode' : 'Switch to dark mode',
+    );
     btn.replaceChildren(
-      isDark ? moonIcon() : sunIcon(),
-      h('span', { class: 'theme-toggle__label' }, isDark ? 'Dark mode' : 'Light mode'),
+      isDark ? sunIcon() : moonIcon(),
+      h(
+        'span',
+        { class: 'theme-toggle__label' },
+        isDark ? 'Light mode' : 'Dark mode',
+      ),
     );
   };
 
