@@ -3,6 +3,7 @@ import { h } from './dom';
 import { normalize, type SiteData } from './data';
 import { renderHome } from './views/home';
 import { renderProject } from './views/project';
+import { mountThemeToggle } from './extras/theme';
 
 type Route =
   | { kind: 'home' }
@@ -98,6 +99,8 @@ function renderRoute(
       setMetaDescription('Requested project was not found.');
     }
   }
+
+  mountThemeToggle(app.querySelector('#theme-toggle-slot'));
 
   if (fromHashChange) {
     window.scrollTo(0, 0);

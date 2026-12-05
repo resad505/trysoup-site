@@ -7,6 +7,7 @@ import {
   type SiteData,
 } from '../data';
 import { linkList, paragraphs, projectImage, statusBadge } from '../ui';
+import { attachHomeFilters } from '../extras/filters';
 
 function scrollToEl(el: HTMLElement | null): void {
   if (!el) return;
@@ -159,6 +160,18 @@ export function renderHome(data: SiteData): HTMLElement {
     company.contactEmail || (company.links && company.links.length > 0),
   );
 
+  const controlsEl = h('div', {
+    id: 'projects-controls',
+    class: 'projects-controls',
+  });
+  const groupsEl = h(
+    'div',
+    { id: 'projects-groups', class: 'projects-groups' },
+    projects.length > 0
+      ? renderProjectGroups(data, projects)
+      : h('p', { class: 'empty-notice' }, 'No projects available.'),
+  );
+
   const projectsSection = h(
     'section',
     {
@@ -166,14 +179,8 @@ export function renderHome(data: SiteData): HTMLElement {
       class: 'projects-section',
       'aria-label': 'Projects',
     },
-    h('div', { id: 'projects-controls', class: 'projects-controls' }),
-    h(
-      'div',
-      { id: 'projects-groups', class: 'projects-groups' },
-      projects.length > 0
-        ? renderProjectGroups(data, projects)
-        : h('p', { class: 'empty-notice' }, 'No projects available.'),
-    ),
+    controlsEl,
+    groupsEl,
   );
 
   let contactSection: HTMLElement | null = null;
@@ -284,6 +291,7 @@ export function renderHome(data: SiteData): HTMLElement {
   const heroTitleText = company.tagline ?? (company.name || 'Projects');
   const heroTitleIsData = Boolean(company.tagline || company.name);
 
+  const heroStatusButtons: HTMLButtonElement[] = [];
   const statusSummaryRow =
     groups.length > 0
       ? h(
@@ -292,11 +300,13 @@ export function renderHome(data: SiteData): HTMLElement {
           groups.map((g) => {
             const label =
               g.meta.rank === 3 ? g.meta.label : g.meta.label.toLowerCase();
-            return h(
-              'span',
+            const btn = h(
+              'button',
               {
+                type: 'button',
                 class: `hero-status-pill hero-status-pill--${g.meta.tone}`,
                 'data-status-key': g.meta.key,
+                'aria-pressed': 'false',
               },
               h('span', { class: 'hero-status-dot', 'aria-hidden': 'true' }),
               h(
@@ -307,7 +317,9 @@ export function renderHome(data: SiteData): HTMLElement {
                 },
                 `${g.projects.length} ${label}`,
               ),
-            );
+            ) as HTMLButtonElement;
+            heroStatusButtons.push(btn);
+            return btn;
           }),
         )
       : null;
@@ -367,6 +379,14 @@ export function renderHome(data: SiteData): HTMLElement {
         h('p', { class: 'footer-brand data-field', dir: 'auto' }, company.name),
       )
     : null;
+
+  attachHomeFilters({
+    data,
+    controlsContainer: controlsEl,
+    groupsContainer: groupsEl,
+    projectsSection,
+    heroStatusButtons,
+  });
 
   return h('div', { class: 'page-shell' }, header, main, footer);
 }
