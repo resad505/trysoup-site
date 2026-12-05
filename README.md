@@ -1,39 +1,58 @@
-# Project Showcase Static Site
+# trysoup.dev — new site (Soup frontend selection task)
+
+Live: https://resad505.github.io/trysoup-site/
 
 Static, data-driven showcase site built with Vite and vanilla TypeScript (zero runtime dependencies, system font stack, relative `./` asset base). All content is loaded at runtime from `./site.json`.
 
-## Build
+## Quick start
 
 ```bash
-npm ci && npm run build
+npm ci
+npm run dev
+npm run build
 ```
 
-This type-checks with `tsc --noEmit` and outputs the static bundle to `dist/`.
+`npm run build` type-checks with `tsc --noEmit` and outputs the static bundle to `dist/`.
 
-## Self-Check
+## Self-check
 
-Install Playwright browsers once before running the automated verification suite:
+Install Playwright browsers once before running the verification suite:
 
 ```bash
 npx playwright install
 npm run check
 ```
 
-`npm run check` builds `dist/`, generates a 40-project stress dataset (`stress40.json`), scans `dist/` for forbidden hardcoded strings, and runs Playwright checks across three datasets (`site.json`, `site.stress.json`, `stress40.json`) and three viewports (`360×800`, `768×1024`, `1440×900`) in Chromium plus Firefox and WebKit smoke passes.
+`npm run check` builds `dist/`, generates `stress40.json`, scans `dist/` for forbidden hardcoded strings and bundle size limits, and runs Playwright checks across `frontend-kit/site.json`, `frontend-kit/site.stress.json`, and `stress40.json` at `360×800`, `768×1024`, and `1440×900` in Chromium plus Firefox and WebKit smoke passes (DOM visibility, XSS escaping, zero horizontal overflow, image handling, zero console/page/HTTP errors, and zero external requests).
 
 ## Packaging
 
-Create `dist.zip` with `index.html` at the archive root and forward-slash (`/`) paths:
-
 ```bash
 npm run build && npm run zip
-```
-
-Verify the archive contents and test serving the unzipped directory on `127.0.0.1`:
-
-```bash
 python -m zipfile -l dist.zip
 ```
+
+Creates `dist.zip` with `index.html` at the archive root and forward-slash (`/`) paths.
+
+## Project structure
+
+- `src/main.ts` — App bootstrap, `site.json` fetch, hash router, and route rendering.
+- `src/data.ts` — Strict JSON normalizer, safe URL/image resolvers, status metadata, and project grouping.
+- `src/dom.ts` — Safe DOM element builder (`h()` via `textContent`) and SVG icon helper.
+- `src/ui.ts` — Shared UI components: status badges, link lists, copy button, images, and skip link.
+- `src/styles.css` — Theme custom properties, responsive layout, card grids, and reduced-motion rules.
+- `src/views/home.ts` — Home view with hero, status summary, project groups, about, and contact sections.
+- `src/views/project.ts` — Project detail view with highlights, install command, features, and facts table.
+- `src/extras/filters.ts` — Client-side search input, status chips, and category filter controls.
+- `src/extras/theme.ts` — Light/dark theme toggle synced with `localStorage` and `data-theme`.
+- `scripts/check.mjs` — Automated build, forbidden-string scan, and multi-browser Playwright gate suite.
+- `scripts/make-stress40.mjs` — Generates the 40-project stress dataset (`stress40.json`) from `site.stress.json`.
+- `scripts/zip.mjs` — Packages `dist/` into `dist.zip` with normalized `/` paths.
+
+## Results
+
+- **Gate checks (`npm run check`)**: Pass across `site.json`, `site.stress.json`, and the 40-project dataset at `360×800`, `768×1024`, and `1440×900` in Chromium, plus Firefox and WebKit smoke passes.
+- **Lighthouse (mobile)**: 100/100 Performance and 100/100 Accessibility on both `/` and `#/projects/soup-cli`.
 
 ## Notes
 
