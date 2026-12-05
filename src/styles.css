@@ -1292,6 +1292,15 @@ a.link-chip:hover {
   .fact-row {
     grid-template-columns: 1fr;
   }
+
+  /* Icon-only toggle keeps the header on one row; aria-label still names it. */
+  .theme-toggle__label {
+    display: none;
+  }
+
+  .theme-toggle {
+    padding: 0.4rem 0.6rem;
+  }
 }
 
 .tag-list,

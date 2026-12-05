@@ -155,7 +155,9 @@ export function renderProjectGroups(
 export function renderHome(data: SiteData): HTMLElement {
   const { company, projects } = data;
   const groups = groupProjects(projects);
-  const hasAbout = Boolean(company.about && company.about.length > 0);
+  // The first paragraph is the hero lead, so About shows only the rest.
+  const aboutRest = company.about?.slice(1) ?? [];
+  const hasAbout = aboutRest.length > 0;
   const hasContact = Boolean(
     company.contactEmail || (company.links && company.links.length > 0),
   );
@@ -246,7 +248,7 @@ export function renderHome(data: SiteData): HTMLElement {
           'aria-labelledby': 'about-heading',
         },
         h('h2', { id: 'about-heading', class: 'section-heading' }, 'About'),
-        h('div', { class: 'prose-block' }, paragraphs(company.about!)),
+        h('div', { class: 'prose-block' }, paragraphs(aboutRest)),
       )
     : null;
 

@@ -60,10 +60,23 @@ function moonIcon(): SVGSVGElement {
   ]);
 }
 
+// Each route re-renders the header, so only the latest toggle is kept in sync.
+let syncActiveToggle: ((theme: ThemeMode) => void) | undefined;
+
+// Follow live OS theme changes until the visitor picks a theme with the toggle.
+window
+  .matchMedia?.('(prefers-color-scheme: dark)')
+  .addEventListener?.('change', (event) => {
+    if (readStoredTheme()) return;
+    const theme: ThemeMode = event.matches ? 'dark' : 'light';
+    document.documentElement.dataset.theme = theme;
+    syncActiveToggle?.(theme);
+  });
+
 export function mountThemeToggle(container: HTMLElement | null): void {
   if (!container) return;
 
-  let current = getCurrentTheme();
+  const current = getCurrentTheme();
   document.documentElement.dataset.theme = current;
 
   const btn = h('button', {
@@ -90,12 +103,13 @@ export function mountThemeToggle(container: HTMLElement | null): void {
   };
 
   syncButton(current);
+  syncActiveToggle = syncButton;
 
   btn.addEventListener('click', () => {
-    current = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = current;
-    writeStoredTheme(current);
-    syncButton(current);
+    const next: ThemeMode = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    writeStoredTheme(next);
+    syncButton(next);
   });
 
   container.replaceChildren(btn);
